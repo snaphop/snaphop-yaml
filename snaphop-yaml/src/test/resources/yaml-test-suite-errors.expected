@@ -1,0 +1,94 @@
+236B	Expected ':' after this key, on the same line at line 3, column 1
+2CMS	A block mapping can't start here; check this line's indentation at line 3, column 10
+2G84/00	A block scalar's indentation indicator is from 1 to 9 at line 1, column 6
+2G84/01	A block scalar's indentation indicator is from 1 to 9 at line 1, column 7
+3HFZ	Nothing but a comment may follow '...' on its line at line 3, column 5
+4EJS	A tab can't be used for indentation, nor before a block collection's entry at line 3, column 2
+4H7K	']' closes nothing at line 2, column 13
+4HVU	A block sequence can't start here; check this line's indentation at line 4, column 3
+4JVG	Expected a key or less indentation in a block mapping, but found an anchor at line 4, column 3
+55WF	'\.' isn't an escape at line 2, column 2
+5LLU	A block scalar's leading empty line has more spaces than its first line at line 4, column 1
+5TRB	A document marker can't be inside a quoted scalar at line 3, column 1
+5U3A	A block sequence can't start in the middle of a line; begin it on the next line at line 1, column 6
+62EZ	Unexpected text after a quoted scalar or flow collection at line 2, column 12
+6JTT	The input ended inside a flow collection at line 3, column 1
+6S55	Expected ':' after this key, on the same line at line 4, column 2
+7LBH	Expected ':' after this key, on the same line at line 2, column 1
+7MNF	Expected ':' after this key, on the same line at line 3, column 1
+8XDJ	Expected a key or less indentation in a block mapping, but found a scalar at line 3, column 3
+9C9N	Flow content must be indented more than the block it is in at line 3, column 1
+9CWY	Expected ':' after this key, on the same line at line 4, column 1
+9HCY	A directive after a document needs '...' to end that document first at line 2, column 1
+9JBA	Unexpected text after a quoted scalar or flow collection at line 2, column 13
+9KBC	A block mapping can't start on the line of '---' at line 1, column 9
+9MAG	Expected a value, but found ',' at line 2, column 3
+9MMA	Expected '---' after the directives, but found the end of the input at line 2, column 1
+9MQT/01	A document marker can't be inside a quoted scalar at line 2, column 1
+B63P	Expected '---' after the directives, but found '...' at line 2, column 1
+BD7L	Expected '-' or less indentation in a block sequence, but found a key at line 3, column 1
+BF9H	Expected a key or less indentation in a block mapping, but found a scalar at line 4, column 8
+BS4K	Expected the end of the document, but found a scalar at line 2, column 1
+C2SP	A block mapping can't start in the middle of a line; quote the scalar if the ':' is part of it at line 2, column 2
+CML9	Expected ',' or ']' in a flow sequence, but found a scalar at line 3, column 3
+CQ3W	The input ended inside a quoted scalar at line 2, column 6
+CTN5	Expected a value, but found ',' at line 2, column 12
+CVW2	A comment needs a space before its '#' at line 2, column 11
+CXX2	A block mapping can't start on the line of '---' at line 1, column 14
+D49Q	Expected ':' after this key, on the same line at line 2, column 1
+DK4H	Expected ',' or ']' in a flow sequence, but found ':' at line 3, column 3
+DK95/01	A quoted scalar's lines must be indented more than its block at line 2, column 2
+DK95/06	A tab can't be used for indentation, nor before a block collection's entry at line 3, column 4
+DMG6	A block mapping can't start here; check this line's indentation at line 3, column 2
+EB22	A directive after a document needs '...' to end that document first at line 3, column 1
+EW3V	A block mapping can't start here; check this line's indentation at line 2, column 4
+G5U8	'-' can't be a plain scalar on its own in a flow collection; quote it at line 2, column 4
+G7JE	Expected ':' after this key, on the same line at line 2, column 1
+G9HC	Expected ':' after this key, on the same line at line 3, column 1
+GDY7	Expected ':' after this key, on the same line at line 2, column 1
+GT5M	Expected ':' after this key, on the same line at line 2, column 1
+H7J7	Expected ':' after this key, on the same line at line 2, column 1
+H7TQ	The YAML directive needs one version, such as '%YAML 1.2' at line 1, column 1
+HRE5	'\'' isn't an escape at line 2, column 17
+HU3P	A block mapping can't start here; check this line's indentation at line 3, column 5
+JKF3	A quoted scalar's lines must be indented more than its block at line 2, column 1
+JY7Z	Unexpected text after a quoted scalar or flow collection at line 2, column 17
+KS4U	Expected the end of the document, but found a scalar at line 5, column 1
+LHL4	A tag must be followed by a space at line 2, column 9
+MUS6/00	The YAML directive needs one version, such as '%YAML 1.2' at line 1, column 1
+MUS6/01	A directive after a document needs '...' to end that document first at line 3, column 1
+N4JP	A block mapping can't start here; check this line's indentation at line 3, column 2
+N782	A document marker can't be inside a flow collection at line 2, column 1
+P2EQ	Unexpected text after a quoted scalar or flow collection at line 2, column 11
+Q4CL	Unexpected text after a quoted scalar or flow collection at line 2, column 17
+QB6E	A quoted scalar's lines must be indented more than its block at line 3, column 1
+QLJ7	The tag handle !prefix! isn't defined by a TAG directive at line 4, column 5
+RHX7	A directive after a document needs '...' to end that document first at line 3, column 1
+RXY3	A document marker can't be inside a quoted scalar at line 3, column 1
+S4GJ	Unexpected text after a block scalar's header at line 2, column 11
+S98Z	A block scalar's leading empty line has more spaces than its first line at line 4, column 1
+SF5V	A document can have only one YAML directive at line 2, column 1
+SR86	An alias can't have an anchor or a tag at line 2, column 10
+SU5Z	Unexpected text after a quoted scalar or flow collection at line 1, column 13
+SU74	An alias can't have an anchor or a tag at line 2, column 4
+SY6V	A block sequence can't start in the middle of a line; begin it on the next line at line 1, column 9
+T833	Expected ',' or '}' in a flow mapping, but found ':' at line 4, column 5
+TD5N	Expected ':' after this key, on the same line at line 3, column 1
+U44R	A block mapping can't start here; check this line's indentation at line 3, column 4
+U99R	A tag must be followed by a space at line 1, column 8
+VJP3/00	Flow content must be indented more than the block it is in at line 2, column 1
+W9L4	A block scalar's leading empty line has more spaces than its first line at line 3, column 1
+X4QW	Unexpected '#' in a block scalar's header at line 1, column 9
+Y79Y/000	A tab can't be used for indentation at line 2, column 1
+Y79Y/003	Flow content must be indented more than the block it is in at line 2, column 2
+Y79Y/004	A tab can't be used for indentation, nor before a block collection's entry at line 1, column 3
+Y79Y/005	A tab can't be used for indentation, nor before a block collection's entry at line 1, column 4
+Y79Y/006	A tab can't be used for indentation, nor before a block collection's entry at line 1, column 3
+Y79Y/007	A mapping key must be a scalar, not a collection at line 1, column 3
+Y79Y/008	A tab can't be used for indentation, nor before a block collection's entry at line 1, column 3
+Y79Y/009	A mapping key must be a scalar, not a collection at line 1, column 3
+YJV2	'-' can't be a plain scalar on its own in a flow collection; quote it at line 1, column 2
+ZCZ6	A block mapping can't start in the middle of a line; quote the scalar if the ':' is part of it at line 1, column 5
+ZL4Z	A block mapping can't start in the middle of a line; quote the scalar if the ':' is part of it at line 2, column 7
+ZVH3	A block sequence can't start here; check this line's indentation at line 2, column 2
+ZXT5	Expected ',' or ']' in a flow sequence, but found ':' at line 2, column 3
