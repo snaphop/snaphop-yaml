@@ -251,6 +251,13 @@ class YamlReaderTest {
     QUOTED_LINE_NOT_INDENTED("a: 'x\ny'", refused("A quoted scalar's lines must be indented more than its block at line 2, column 1")),
     ESCAPE_EDGES("\"\\U0010FFFF\\uD7FF\\uE000\\u00E9\\u00e9\"", "\uDBFF\uDFFF\uD7FF\uE000éé"),
     ESCAPE_LOW_SURROGATE("\"\\uDFFF\"", refused("An escape can't be a surrogate (U+DFFF) at line 1, column 2")),
+    ESCAPE_SURROGATE_PAIR("\"a\\uD83D\\uDE00b\\ud83d\\ude00\"", "a😀b😀"),
+    ESCAPE_SURROGATE_PAIR_BACKWARDS("\"\\uDE00\\uD83D\"", refused("An escape can't be a surrogate (U+DE00) at line 1, column 2")),
+    ESCAPE_HIGH_SURROGATE_THEN_OTHER("\"\\uD83D\\u0041\"", refused("An escape can't be a surrogate (U+D83D) at line 1, column 2")),
+    ESCAPE_HIGH_SURROGATE_THEN_TWO("\"\\uD83D\\uD83D\\uDE00\"", refused("An escape can't be a surrogate (U+D83D) at line 1, column 2")),
+    ESCAPE_HIGH_SURROGATE_THEN_SHORT("\"\\uD83D\\uDE0\"", refused("An escape can't be a surrogate (U+D83D) at line 1, column 2")),
+    ESCAPE_HIGH_SURROGATE_AT_END("\"\\uD83D\\", refused("An escape can't be a surrogate (U+D83D) at line 1, column 2")),
+    ESCAPE_HIGH_SURROGATE_THEN_LONG_FORM("\"\\uD83D\\U0000DE00\"", refused("An escape can't be a surrogate (U+D83D) at line 1, column 2")),
     ESCAPE_NOT_HEX("\"\\x4G\"", refused("An escape needs 2 hexadecimal digits at line 1, column 2")),
     ESCAPE_COLON("\"\\x4:\"", refused("An escape needs 2 hexadecimal digits at line 1, column 2")),
     ESCAPE_SLASH("\"\\x/0\"", refused("An escape needs 2 hexadecimal digits at line 1, column 2")),
@@ -329,6 +336,11 @@ class YamlReaderTest {
     assertEquals("The input ended inside a flow collection", e.problem());
     assertEquals(2, e.line());
     assertEquals(8, e.column());
+    // Lines end at CR, CR LF or LF, also for characters YAML can't contain.
+    for (String nl : List.of("\n", "\r\n", "\r")) {
+      YamlException bad = assertThrows(YamlException.class, () -> Yaml.read("a: 1" + nl + "b: x\u0001"));
+      assertEquals("YAML can't contain the control character U+0001 at line 2, column 5", bad.getMessage());
+    }
   }
 
   // ---- limits
@@ -394,6 +406,29 @@ class YamlReaderTest {
     assertThrows(YamlException.class, () -> shallow.read("a:\n  b:\n    c: 1"));
     String veryDeep = "[".repeat(10_000) + "]".repeat(10_000);
     assertEquals(10_000, depth(YamlReader.builder().maxDepth(10_000).build().read(veryDeep)));
+  }
+
+  @Test
+  void limitsDepthThroughAliases() {
+    // No collection is written more than 4 deep, but each alias stands for
+    // its anchor's collections: the value is 1 + 4 + 4 + 1 deep.
+    String yaml = """
+        - &a [[[[1]]]]
+        - &b [[[[*a]]]]
+        - [*b]
+        """;
+    assertEquals(10, depth(asList(Yaml.read(yaml)).get(2)) + 1);
+    assertEquals(Yaml.read(yaml), YamlReader.builder().maxDepth(10).build().read(yaml));
+    YamlException e = assertThrows(YamlException.class, () -> YamlReader.builder().maxDepth(9).build().read(yaml));
+    assertEquals("The alias *b puts collections nested deeper than the limit of 9 at line 3, column 4", e.getMessage());
+    // Without it, each line of a chain of anchors written 99 deep would
+    // make the value another 98 deeper, past any limit.
+    StringBuilder chain = new StringBuilder("- &l0 " + "[".repeat(99) + "]".repeat(99) + "\n");
+    for (int i = 1; i <= 50; i++) {
+      chain.append("- &l").append(i).append(' ').append("[".repeat(98)).append("*l").append(i - 1).append("]".repeat(98)).append('\n');
+    }
+    YamlException deep = assertThrows(YamlException.class, () -> Yaml.read(chain.toString()));
+    assertEquals("The alias *l0 puts collections nested deeper than the limit of 100 at line 2, column 105", deep.getMessage());
   }
 
   static int depth(@Nullable Object v) {

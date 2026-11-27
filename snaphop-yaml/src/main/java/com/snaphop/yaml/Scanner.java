@@ -199,12 +199,15 @@ final class Scanner {
     int c = 0;
     for (int i = 0; i < n; i++) {
       char ch = s.charAt(i);
-      if (ch == '\n') {
+      if (ch == '\n' || ch == '\r') {
+        if (ch == '\r' && i + 1 < n && s.charAt(i + 1) == '\n') {
+          i++;
+        }
         l++;
         c = 0;
         continue;
       }
-      if ((ch < 0x20 && ch != '\t' && ch != '\r') || ch == 0xFFFE || ch == 0xFFFF) {
+      if ((ch < 0x20 && ch != '\t') || ch == 0xFFFE || ch == 0xFFFF) {
         throw error("YAML can't contain the " + (ch < 0x20 ? "control character " : "noncharacter ") + codePoint(ch), l, c);
       }
       if (Character.isHighSurrogate(ch)) {
@@ -1153,13 +1156,37 @@ final class Scanner {
       case 'L' -> text.append('\u2028');
       case 'P' -> text.append('\u2029');
       case 'x' -> text.appendCodePoint(hexEscape(2, atLine, atColumn));
-      case 'u' -> text.appendCodePoint(hexEscape(4, atLine, atColumn));
+      case 'u' -> text.appendCodePoint(unicodeEscape(atLine, atColumn));
       case 'U' -> text.appendCodePoint(hexEscape(8, atLine, atColumn));
       default -> throw error("'\\" + e + "' isn't an escape", atLine, atColumn);
     }
   }
 
+  /// A four-digit escape's character. Two in a row that are a UTF-16
+  /// surrogate pair are one character, as JSON writes those past U+FFFF
+  /// (U+1F600 as the escapes of U+D83D and U+DE00); a surrogate on its own
+  /// is refused.
+  private int unicodeEscape(int atLine, int atColumn) {
+    int cp = hexDigits(4, atLine, atColumn);
+    if (Character.isHighSurrogate((char) cp) && peek() == '\\' && peek(1) == 'u') {
+      int low = 0;
+      for (int i = 2; i < 6 && low >= 0; i++) {
+        int d = hex(peek(i));
+        low = d < 0 ? -1 : low * 16 + d;
+      }
+      if (low >= 0 && Character.isLowSurrogate((char) low)) {
+        forward(6);
+        return Character.toCodePoint((char) cp, (char) low);
+      }
+    }
+    return checked(cp, atLine, atColumn);
+  }
+
   private int hexEscape(int digits, int atLine, int atColumn) {
+    return checked(hexDigits(digits, atLine, atColumn), atLine, atColumn);
+  }
+
+  private int hexDigits(int digits, int atLine, int atColumn) {
     int cp = 0;
     for (int i = 0; i < digits; i++) {
       int d = hex(peek());
@@ -1169,6 +1196,11 @@ final class Scanner {
       cp = cp * 16 + d;
       forward();
     }
+    return cp;
+  }
+
+  /// The code point of an escape, if it is a character.
+  private int checked(int cp, int atLine, int atColumn) {
     if (cp > 0x10FFFF) {
       throw error("An escape is past U+10FFFF", atLine, atColumn);
     }

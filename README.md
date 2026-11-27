@@ -56,6 +56,11 @@ Keys are strings: the key's text as written. `1: a` has the key `"1"`, and `0x10
 `"0x10"`. A key that is a collection (`? [a, b]`) is refused, and so is a key twice in a mapping.
 An alias is the same Java object as its anchor.
 
+JSON is YAML 1.2, and reads as it would as JSON, `\uD83D\uDE00` (a surrogate pair, as JSON
+escapes a character past U+FFFF) included; a lone surrogate is refused. Two exceptions: a key
+longer than 1024 characters (YAML needs `? ` before it), and the noncharacters U+FFFE and U+FFFF
+unescaped, which this library refuses anywhere.
+
 ### What it refuses
 
 As a `YamlException` with the line and column, such as
@@ -86,7 +91,7 @@ Object value = reader.read(yaml);
 |-------|---------|------------------------------|-----|
 | `maxNodes` | none | 100,000, or what your documents need | Counts each alias as all of its anchor's nodes. Aliases are read as shared objects, so the "billion laughs" (aliases to aliases) reads quickly into little memory, but anything that walks the result meets every node |
 | `maxNumberLength` | none | 1000 | A 100,000-digit integer takes time to read as a `BigInteger` that grows faster than its length |
-| `maxDepth` | 100 | 100 | Collections nested deeper are refused. Reading never recurses, so it is about what your code does with the result |
+| `maxDepth` | 100 | 100 | Collections nested deeper are refused, counting each alias as its anchor's collections, so no value read is deeper. Reading never recurses, so it is about what your code does with the result |
 | the whole input | | yours to bound | The reader takes a `String` already in memory |
 
 `unknownTags(UnknownTags.IGNORE)` reads a node with another tag as if it had none, rather than
@@ -113,6 +118,16 @@ refusing the document.
 - **The same random documents read by SnakeYAML Engine**: of 30,000, it reads 29,167 the same.
   Every other one is explained by one of its bugs: it fails on `+.inf`, refuses the `\L` and `\P`
   escapes, and reads U+0085, U+2028 and U+2029 as line breaks, as YAML 1.1 did.
+  Damaged, the documents show more: it reads `!!bool FALS` and `!!null nll` as null, takes `#`
+  right after a quoted scalar as a comment, and refuses anchors with a `.` in their name,
+  reserved directives such as `%Y'ML`, and a stream of only a comment and `...`.
+- **Properties of any document**: front matter of any mapping, with any of its fences and line
+  breaks, reads back as the mapping and the body after it, and an error in it is the YAML's own
+  error one line down. CR LF and CR read as LF does, errors included. `maxDepth` and `maxNodes`
+  refuse exactly the documents past them. Documents read together are the documents read alone.
+- **JSON is YAML**: random values written as JSON, by Jackson (compact, indented, and escaping
+  everything past ASCII) and by a writer that takes every liberty JSON allows, read as the same
+  values.
 - **Mutation testing** with PIT (see [development.md](development.md)): the library's own tests
   kill 92% of its mutants (the scanner 90%, the parser and composer 94%). Many survivors are
   equivalent: bookkeeping kept from libyaml's design that later steps make redundant.

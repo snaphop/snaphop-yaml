@@ -29,6 +29,8 @@ final class Composer {
     /// The text of a scalar, for when the alias is a key; null for a collection.
     @Nullable String text;
     long size;
+    /// How deep collections are nested in it: 0 for a scalar.
+    int depth;
     boolean complete;
   }
 
@@ -38,6 +40,8 @@ final class Composer {
     final @Nullable Map<String, @Nullable Object> map;
     final @Nullable Anchored anchored;
     long size = 1;
+    /// How deep collections are nested in it so far, itself included.
+    int depth = 1;
     @Nullable String key;
     @Nullable Event keyEvent;
 
@@ -99,12 +103,14 @@ final class Composer {
       @Nullable Object value;
       @Nullable String text;
       long size;
+      int depth;
       switch (e.type()) {
         case SCALAR -> {
           count(1, e);
           value = scalar(e);
           text = e.value();
           size = 1;
+          depth = 0;
           if (e.anchor() != null) {
             Anchored a = new Anchored();
             a.value = value;
@@ -122,10 +128,14 @@ final class Composer {
           if (!a.complete) {
             throw error("The alias *" + e.value() + " is inside its own anchor", e);
           }
+          if (stack.size() + a.depth > settings.maxDepth()) {
+            throw error("The alias *" + e.value() + " puts collections nested deeper than the limit of " + settings.maxDepth(), e);
+          }
           count(a.size, e);
           value = a.value;
           text = a.text;
           size = a.size;
+          depth = a.depth;
         }
         case SEQUENCE_START, MAPPING_START -> {
           count(1, e);
@@ -150,10 +160,12 @@ final class Composer {
           }
           text = null;
           size = f.size;
+          depth = f.depth;
           Anchored a = f.anchored;
           if (a != null) {
             a.value = value;
             a.size = size;
+            a.depth = depth;
             a.complete = true;
           }
           e = f.start;
@@ -165,6 +177,7 @@ final class Composer {
         return value;
       }
       top.size = top.size + size < 0 ? Long.MAX_VALUE : top.size + size;
+      top.depth = Math.max(top.depth, depth + 1);
       if (top.list != null) {
         top.list.add(value);
       } else if (top.keyEvent == null) {

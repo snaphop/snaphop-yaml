@@ -127,8 +127,17 @@ YAML damaged at random is read or refused with a `YamlException` and nothing els
 `RandomOracleTest` gives the same documents to SnakeYAML Engine: it must read them the same,
 but where one of its known bugs explains the difference (`RandomOracleTest.engineBug`).
 
-`-Dfuzz.iterations=N` sets how many (3000 by default), `-Dfuzz.seed=N` the seed in `FuzzTest`,
-and `-Doracle.show=true` prints each disagreement with the engine.
+`PropertyTest` checks what holds for any such document: front matter reads back as its
+mapping and body, and its errors are the YAML's own one line down; CR LF and CR read the same as
+LF, errors included; `maxDepth` and `maxNodes` refuse exactly the documents past them, aliases
+counted as what they stand for; and documents read together are the documents read alone.
+`JsonIsYamlTest` writes random values as JSON, by Jackson and by a writer that takes every
+liberty JSON allows, and reads them as YAML.
+
+`-Dfuzz.iterations=N` sets how many (3000 by default), `-Dfuzz.seed=N` the seed in `FuzzTest`
+and `PropertyTest`, and `-Doracle.show=true` prints each disagreement with the engine. Seed a
+`Random` with a scrambled seed (`PropertyTest.random`) when the seeds are consecutive:
+`new Random(seed)` gives nearly the same first `nextInt(4)` for thousands of seeds in a row.
 
 ### Mutation testing
 
