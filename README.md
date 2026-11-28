@@ -23,7 +23,25 @@ dependency is `requires static transitive org.jspecify` (compile time only).
 
 ## Status
 
-Experimental. Expect the API to change before 1.0. Not yet released.
+Experimental. Expect the API to change before 1.0.
+
+Releases are published to SnapHop's Maven repository:
+
+```xml
+<repositories>
+  <repository>
+    <id>snaphop-public-release</id>
+    <url>https://maven.snaphop.com/release</url>
+    <snapshots><enabled>false</enabled></snapshots>
+  </repository>
+</repositories>
+
+<dependency>
+  <groupId>com.snaphop</groupId>
+  <artifactId>snaphop-yaml</artifactId>
+  <version>0.1.0</version>
+</dependency>
+```
 
 ## What you get
 
