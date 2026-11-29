@@ -146,14 +146,15 @@ class PropertyTest {
             continue;
           }
           YamlReader reader = YamlReader.builder().maxDepth(limit).build();
-          assertEquals(depth > limit, refused(() -> reader.read(yaml), "nested deeper than the limit of " + limit), "maxDepth " + limit + ", depth " + depth);
+          assertEquals(depth > limit, refused(() -> reader.read(yaml), "Collections are nested deeper than the limit of " + limit,
+              "The alias *{alias} puts collections nested deeper than the limit of " + limit), "maxDepth " + limit + ", depth " + depth);
         }
         for (long limit : new long[] {nodes - 1, nodes, nodes + 1, 1 + r.nextInt((int) Math.min(nodes + 2, 1_000_000))}) {
           if (limit < 1) {
             continue;
           }
           YamlReader reader = YamlReader.builder().maxNodes(limit).build();
-          assertEquals(nodes > limit, refused(() -> reader.read(yaml), "more than the limit of"), "maxNodes " + limit + ", nodes " + nodes);
+          assertEquals(nodes > limit, refused(() -> reader.read(yaml), "The document has more than the limit of " + limit + " nodes, counting each alias as its anchor's nodes"), "maxNodes " + limit + ", nodes " + nodes);
         }
       } catch (AssertionError e) {
         throw new AssertionError("seed " + seed + ": " + e.getMessage() + "\n" + yaml, e);
@@ -175,12 +176,17 @@ class PropertyTest {
     return b.toString();
   }
 
-  static boolean refused(Runnable read, String why) {
+  /// Whether reading refused, with one of the `problems` once an alias's
+  /// name is replaced by `{alias}`.
+  static boolean refused(Runnable read, String... problems) {
     try {
       read.run();
       return false;
     } catch (YamlException e) {
-      assertTrue(e.problem().contains(why), () -> "Refused for another reason: " + e.getMessage());
+      String problem = e.problem().replaceFirst("^The alias \\*\\S+ ", "The alias *{alias} ");
+      if (!List.of(problems).contains(problem)) {
+        assertEquals(problems[0], problem, "refused for another reason");
+      }
       return true;
     }
   }

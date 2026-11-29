@@ -151,11 +151,36 @@ It writes `snaphop-yaml/target/pit-reports/index.html`. A surviving mutant needs
 equivalent (it can't change what the code does) and is left alone; code that only survivors cover
 is often dead and goes.
 
-### Messages
+### Golden strings
 
-Golden strings of error messages are desirable in this library. For error messages, always
-assert the complete message with `assertEquals`. Do not use `contains` or other partial-message
-assertions.
+Assert a string whole. When a test checks a string the code makes (an error message, a warning,
+written output, a `toString()`), it compares the entire string with `assertEquals`, the expected
+string written as a Java text block (`"""`) when it is more than a line. A one-line string may be
+a plain string literal. Do not use `contains`, `startsWith`, `endsWith` or a regular expression on
+it: a partial assertion lets the rest of the string change unnoticed, while a golden string shows
+the reader exactly what a user sees, and any change to it shows in the diff.
+
+```java
+assertEquals("""
+    BEGIN:VCALENDAR
+    VERSION:2.0
+    ...
+    END:VCALENDAR
+    """, text.replace("\r\n", "\n"));
+```
+
+Where part of a string can't be known in advance (a location in random input, a temporary path, a
+hash code, a time), replace only that part with a placeholder such as `{location}` and compare the
+rest whole. Where the test knows the part, it builds it into the expected string instead. Where
+any of a few strings is right, compare with the whole of each.
+
+```java
+String message = e.getMessage().replaceFirst(" at line \\d+, column \\d+ \\(offset \\d+\\)$", " at {location}");
+assertEquals("A string is longer than the limit of " + limit + " bytes at {location}", message);
+```
+
+Partial matching is fine where a test is not checking a string's content: deciding what input it
+generated, or recognizing that an oracle (another library) failed.
 
 Do not write unit tests that are not end to end just to improve code coverage.
 
